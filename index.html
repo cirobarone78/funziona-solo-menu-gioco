@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Snake - Arcade Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --neon-cyan: #00f0ff;
+    --neon-magenta: #ff00ff;
+    --neon-yellow: #ffff00;
+    --neon-green: #39ff14;
+    --neon-orange: #ff6600;
+    --neon-pink: #ff1493;
+    --dark-bg: #0a0a1f;
+    --dark-bg-lighter: #12122e;
+    --dark-bg-card: #1a1a3e;
+    --text-primary: #ffffff;
+    --text-secondary: #b8b8d4;
+    --shadow-glow: 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--dark-bg);
+    color: var(--text-primary);
+    overflow: hidden;
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+.stars, .stars2, .stars3 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.stars {
+    background: transparent url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVQIW2P4//+/w4EDBxgALfoG/W6H3lYAAAAASUVORK5CYII=') repeat;
+    animation: animateStars 100s linear infinite;
+    opacity: 0.3;
+}
+
+.stars2 {
+    background: transparent url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAYAAABWKLW/AAAAGklEQVQIW2P4//+/w4EDBxj+//9/GAMTYwAAiPQI/VL9BFUAAAAASUVORK5CYII=') repeat;
+    animation: animateStars 150s linear infinite;
+    opacity: 0.2;
+}
+
+.stars3 {
+    background: transparent url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//+/IwAG/gL+X3RVMQAAAABJRU5ErkJggg==') repeat;
+    animation: animateStars 200s linear infinite;
+    opacity: 0.15;
+}
+
+@keyframes animateStars {
+    from { transform: translateY(0); }
+    to { transform: translateY(-2000px); }
+}
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+    padding: 20px;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.screen.overlay {
+    background: rgba(10, 10, 31, 0.95);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeInDown 1s ease;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.neon-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2rem, 8vw, 5rem);
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-shadow: 
+        0 0 10px var(--neon-cyan),
+        0 0 20px var(--neon-cyan),
+        0 0 30px var(--neon-cyan),
+        0 0 40px var(--neon-magenta),
+        0 0 70px var(--neon-magenta);
+    letter-spacing: 0.1em;
+    animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        text-shadow: 
+            0 0 10px var(--neon-cyan),
+            0 0 20px var(--neon-cyan),
+            0 0 30px var(--neon-cyan),
+            0 0 40px var(--neon-magenta);
+    }
+    50% {
+        text-shadow: 
+            0 0 20px var(--neon-cyan),
+            0 0 30px var(--neon-cyan),
+            0 0 40px var(--neon-cyan),
+            0 0 50px var(--neon-magenta),
+            0 0 80px var(--neon-magenta);
+    }
+}
+
+.subtitle {
+    font-size: clamp(0.9rem, 3vw, 1.4rem);
+    color: var(--neon-yellow);
+    text-shadow: 0 0 10px var(--neon-yellow);
+    letter-spacing: 0.2em;
+    font-weight: 300;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: fadeInUp 1s ease 0.3s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    padding: 18px 50px;
+    background: rgba(0, 240, 255, 0.1);
+    border: 2px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow: 
+        0 0 10px rgba(0, 240, 255, 0.3),
+        inset 0 0 10px rgba(0, 240, 255, 0.1);
+}
+
+.btn:hover {
+    background: rgba(0, 240, 255, 0.2);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 
+        0 0 30px rgba(0, 240, 255, 0.6),
+        inset 0 0 20px rgba(0, 240, 255, 0.2);
+}
+
+.btn:active {
+    transform: translateY(0) scale(1);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.4), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+#gameScreen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+#gameScreen.active {
+    display: flex;
+}
+
+.game-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 800px;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.hud-item {
+    background: var(--dark-bg-card);
+    padding: 15px 30px;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    flex: 1;
+    min-width: 150px;
+    text-align: center;
+}
+
+.hud-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+}
+
+.hud-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+}
+
+#gameCanvas {
+    border: 3px solid var(--neon-cyan);
+    box-shadow: 
+        0 0 30px rgba(0, 240, 255, 0.5),
+        inset 0 0 30px rgba(0, 240, 255, 0.1);
+    background: rgba(10, 10, 31, 0.8);
+    border-radius: 10px;
+    max-width: 95vw;
+    max-height: 60vh;
+}
+
+.controls-info {
+    display: flex;
+    gap: 30px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.control-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.key {
+    background: var(--dark-bg-card);
+    padding: 5px 12px;
+    border: 1px solid var(--neon-cyan);
+    border-radius: 5px;
+    font-family: 'Orbitron', sans-serif;
+    color: var(--neon-cyan);
+    font-weight: 600;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+#pauseScreen, #gameOverScreen {
+    background: rgba(10, 10, 31, 0.98);
+    backdrop-filter: blur(10px);
+}
+
+.modal {
+    background: var(--dark-bg-card);
+    border: 3px solid var(--neon-magenta);
+    border-radius: 20px;
+    padding: 50px 40px;
+    box-shadow: 
+        0 0 50px rgba(255, 0, 255, 0.5),
+        inset 0 0 30px rgba(255, 0, 255, 0.1);
+    text-align: center;
+    max-width: 600px;
+    width: 90%;
+    animation: modalPop 0.4s ease;
+}
+
+@keyframes modalPop {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--neon-magenta);
+    text-shadow: 0 0 20px var(--neon-magenta);
+    margin-bottom: 30px;
+}
+
+.stats {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: rgba(255, 0, 255, 0.1);
+    border: 1px solid var(--neon-magenta);
+    border-radius: 10px;
+}
+
+.stat-label {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+.stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--neon-magenta);
+    text-shadow: 0 0 10px var(--neon-magenta);
+}
+
+#leaderboardScreen .modal {
+    max-width: 700px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.leaderboard {
+    margin-top: 30px;
+}
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid var(--neon-cyan);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.leaderboard-item:hover {
+    background: rgba(0, 240, 255, 0.15);
+    transform: translateX(5px);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+.leaderboard-rank {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 10px var(--neon-yellow);
+    min-width: 50px;
+}
+
+.leaderboard-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.leaderboard-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+}
+
+.leaderboard-date {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.level-badge {
+    background: var(--neon-magenta);
+    color: var(--dark-bg);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .hud {
+        flex-direction: column;
+    }
+    
+    .controls-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .modal {
+        padding: 30px 20px;
+    }
+    
+    .stat-row {
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+}
+
+.power-up-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--dark-bg-card);
+    padding: 10px 20px;
+    border: 2px solid var(--neon-green);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(57, 255, 20, 0.5);
+    font-family: 'Orbitron', sans-serif;
+    color: var(--neon-green);
+    text-shadow: 0 0 10px var(--neon-green);
+    animation: powerUpPulse 0.5s ease-in-out infinite;
+}
+
+@keyframes powerUpPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.level-complete {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--dark-bg-card);
+    border: 3px solid var(--neon-green);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 0 50px rgba(57, 255, 20, 0.7);
+    text-align: center;
+    z-index: 200;
+    animation: levelCompletePop 0.5s ease;
+}
+
+@keyframes levelCompletePop {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+.level-complete h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    color: var(--neon-green);
+    text-shadow: 0 0 20px var(--neon-green);
+    margin-bottom: 20px;
+}
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+
+    <div id="menuScreen" class="screen active">
+        <div class="logo">
+            <h1 class="neon-text">NEON SNAKE</h1>
+            <p class="subtitle">ARCADE EDITION</p>
+        </div>
+        <div class="menu">
+            <button class="btn" id="playBtn">GIOCA</button>
+            <button class="btn" id="leaderboardBtn">CLASSIFICA</button>
+            <button class="btn" id="instructionsBtn">ISTRUZIONI</button>
+        </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+        <div class="game-container">
+            <div class="hud">
+                <div class="hud-item">
+                    <div class="hud-label">Score</div>
+                    <div class="hud-value" id="scoreDisplay">0</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-label">Level</div>
+                    <div class="hud-value" id="levelDisplay">1</div>
+                </div>
+                <div class="hud-item">
+                    <div class="hud-label">High Score</div>
+                    <div class="hud-value" id="highScoreDisplay">0</div>
+                </div>
+            </div>
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+            <div class="controls-info">
+                <div class="control-item">
+                    <span class="key">←</span>
+                    <span class="key">↑</span>
+                    <span class="key">→</span>
+                    <span class="key">↓</span>
+                    <span>Movimento</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">SPACE</span>
+                    <span>Pausa</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">ESC</span>
+                    <span>Menu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pauseScreen" class="screen overlay">
+        <div class="modal">
+            <h2>PAUSA</h2>
+            <div class="menu">
+                <button class="btn" id="resumeBtn">RIPRENDI</button>
+                <button class="btn" id="restartBtn">RICOMINCIA</button>
+                <button class="btn" id="mainMenuBtn">MENU PRINCIPALE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameOverScreen" class="screen overlay">
+        <div class="modal">
+            <h2>GAME OVER</h2>
+            <div class="stats">
+                <div class="stat-row">
+                    <span class="stat-label">Punteggio Finale</span>
+                    <span class="stat-value" id="finalScore">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Livello Raggiunto</span>
+                    <span class="stat-value" id="finalLevel">1</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Record Personale</span>
+                    <span class="stat-value" id="personalBest">0</span>
+                </div>
+            </div>
+            <div class="menu">
+                <button class="btn" id="playAgainBtn">GIOCA ANCORA</button>
+                <button class="btn" id="backToMenuBtn">MENU PRINCIPALE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboardScreen" class="screen overlay">
+        <div class="modal">
+            <h2>CLASSIFICA</h2>
+            <div class="leaderboard" id="leaderboardList"></div>
+            <div class="menu">
+                <button class="btn" id="closeLeaderboardBtn">CHIUDI</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="instructionsScreen" class="screen overlay">
+        <div class="modal">
+            <h2>ISTRUZIONI</h2>
+            <div class="stats">
+                <div class="stat-row">
+                    <span class="stat-label">Obiettivo</span>
+                    <span class="stat-value">Mangia il cibo e cresci!</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Controlli</span>
+                    <span class="stat-value">Frecce direzionali</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Attenzione</span>
+                    <span class="stat-value">Non colpire i muri o te stesso!</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Livelli</span>
+                    <span class="stat-value">Ogni 5 cibi aumenta la velocità</span>
+                </div>
+            </div>
+            <div class="menu">
+                <button class="btn" id="closeInstructionsBtn">CHIUDI</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const menuScreen = document.getElementById('menuScreen');
+const gameScreen = document.getElementById('gameScreen');
+const pauseScreen = document.getElementById('pauseScreen');
+const gameOverScreen = document.getElementById('gameOverScreen');
+const leaderboardScreen = document.getElementById('leaderboardScreen');
+const instructionsScreen = document.getElementById('instructionsScreen');
+
+const playBtn = document.getElementById('playBtn');
+const leaderboardBtn = document.getElementById('leaderboardBtn');
+const instructionsBtn = document.getElementById('instructionsBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const restartBtn = document.getElementById('restartBtn');
+const mainMenuBtn = document.getElementById('mainMenuBtn');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const backToMenuBtn = document.getElementById('backToMenuBtn');
+const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+const closeInstructionsBtn = document.getElementById('closeInstructionsBtn');
+
+const scoreDisplay = document.getElementById('scoreDisplay');
+const levelDisplay = document.getElementById('levelDisplay');
+const highScoreDisplay = document.getElementById('highScoreDisplay');
+const finalScore = document.getElementById('finalScore');
+const finalLevel = document.getElementById('finalLevel');
+const personalBest = document.getElementById('personalBest');
+
+const gridSize = 20;
+const tileCount = canvas.width / gridSize;
+
+let snake = [];
+let snakeLength = 5;
+let foodX = 0;
+let foodY = 0;
+let velocityX = 0;
+let velocityY = 0;
+let score = 0;
+let level = 1;
+let speed = 100;
+let gameLoop = null;
+let isPaused = false;
+let isGameOver = false;
+let highScore = 0;
+
+function loadHighScore() {
+    const saved = localStorage.getItem('neonSnakeHighScore');
+    highScore = saved ? parseInt(saved) : 0;
+    highScoreDisplay.textContent = highScore;
+}
+
+function saveHighScore() {
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('neonSnakeHighScore', highScore);
+        highScoreDisplay.textContent = highScore;
+    }
+}
+
+function saveToLeaderboard() {
+    let leaderboard = JSON.parse(localStorage.getItem('neonSnakeLeaderboard') || '[]');
+    leaderboard.push({
+        score: score,
+        level: level,
+        date: new Date().toLocaleDateString()
+    });
+    leaderboard.sort((a, b) => b.score - a.score);
+    leaderboard = leaderboard.slice(0, 10);
+    localStorage.setItem('neonSnakeLeaderboard', JSON.stringify(leaderboard));
+}
+
+function showLeaderboard() {
+    const leaderboard = JSON.parse(localStorage.getItem('neonSnakeLeaderboard') || '[]');
+    const leaderboardList = document.getElementById('leaderboardList');
+    
+    if (leaderboard.length === 0) {
+        leaderboardList.innerHTML = '<p style="color: var(--text-secondary); padding: 20px;">Nessun punteggio salvato</p>';
+    } else {
+        leaderboardList.innerHTML = leaderboard.map((entry, index) => `
+            <div class="leaderboard-item">
+                <div class="leaderboard-rank">#${index + 1}</div>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-score">${entry.score} pts</div>
+                    <div class="leaderboard-date">${entry.date}</div>
+                </div>
+                <div class="level-badge">LVL ${entry.level}</div>
+            </div>
+        `).join('');
+    }
+}
+
+function showScreen(screen) {
+    [menuScreen, gameScreen, pauseScreen, gameOverScreen, leaderboardScreen, instructionsScreen].forEach(s => {
+        s.classList.remove('active');
+    });
+    screen.classList.add('active');
+}
+
+function initGame() {
+    snake = [{x: 10, y: 10}];
+    snakeLength = 5;
+    velocityX = 1;
+    velocityY = 0;
+    score = 0;
+    level = 1;
+    speed = 100;
+    isPaused = false;
+    isGameOver = false;
+    
+    scoreDisplay.textContent = score;
+    levelDisplay.textContent = level;
+    
+    placeFood();
+    showScreen(gameScreen);
+    
+    if (gameLoop) clearInterval(gameLoop);
+    gameLoop = setInterval(updateGame, speed);
+}
+
+function placeFood() {
+    foodX = Math.floor(Math.random() * tileCount);
+    foodY = Math.floor(Math.random() * tileCount);
+    
+    for (let segment of snake) {
+        if (segment.x === foodX && segment.y === foodY) {
+            placeFood();
+            return;
+        }
+    }
+}
+
+function updateGame() {
+    if (isPaused || isGameOver) return;
+    
+    const head = {x: snake[0].x + velocityX, y: snake[0].y + velocityY};
+    
+    if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+        endGame();
+        return;
+    }
+    
+    for (let segment of snake) {
+        if (segment.x === head.x && segment.y === head.y) {
+            endGame();
+            return;
+        }
+    }
+    
+    snake.unshift(head);
+    
+    if (head.x === foodX && head.y === foodY) {
+        snakeLength++;
+        score += 10 * level;
+        scoreDisplay.textContent = score;
+        
+        if (snakeLength % 5 === 0) {
+            level++;
+            levelDisplay.textContent = level;
+            speed = Math.max(50, speed - 10);
+            clearInterval(gameLoop);
+            gameLoop = setInterval(updateGame, speed);
+        }
+        
+        placeFood();
+    }
+    
+    while (snake.length > snakeLength) {
+        snake.pop();
+    }
+    
+    drawGame();
+}
+
+function drawGame() {
+    ctx.fillStyle = 'rgba(10, 10, 31, 0.8)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = '#00f0ff';
+    
+    snake.forEach((segment, index) => {
+        const gradient = ctx.createRadialGradient(
+            segment.x * gridSize + gridSize / 2,
+            segment.y * gridSize + gridSize / 2,
+            0,
+            segment.x * gridSize + gridSize / 2,
+            segment.y * gridSize + gridSize / 2,
+            gridSize
+        );
+        
+        if (index === 0) {
+            gradient.addColorStop(0, '#00f0ff');
+            gradient.addColorStop(1, '#0080ff');
+        } else {
+            const opacity = 1 - (index / snake.length) * 0.5;
+            gradient.addColorStop(0, `rgba(0, 240, 255, ${opacity})`);
+            gradient.addColorStop(1, `rgba(0, 128, 255, ${opacity * 0.5})`);
+        }
+        
+        ctx.fillStyle = gradient;
+        ctx.fillRect(
+            segment.x * gridSize + 1,
+            segment.y * gridSize + 1,
+            gridSize - 2,
+            gridSize - 2
+        );
+    });
+    
+    ctx.shadowColor = '#ff00ff';
+    const foodGradient = ctx.createRadialGradient(
+        foodX * gridSize + gridSize / 2,
+        foodY * gridSize + gridSize / 2,
+        0,
+        foodX * gridSize + gridSize / 2,
+        foodY * gridSize + gridSize / 2,
+        gridSize
+    );
+    foodGradient.addColorStop(0, '#ff00ff');
+    foodGradient.addColorStop(0.5, '#ff1493');
+    foodGradient.addColorStop(1, '#ff00ff');
+    
+    ctx.fillStyle = foodGradient;
+    ctx.beginPath();
+    ctx.arc(
+        foodX * gridSize + gridSize / 2,
+        foodY * gridSize + gridSize / 2,
+        gridSize / 2 - 2,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+    
+    ctx.shadowBlur = 0;
+}
+
+function endGame() {
+    isGameOver = true;
+    clearInterval(gameLoop);
+    
+    saveHighScore();
+    saveToLeaderboard();
+    
+    finalScore.textContent = score;
+    finalLevel.textContent = level;
+    personalBest.textContent = highScore;
+    
+    showScreen(gameOverScreen);
+}
+
+function togglePause() {
+    if (isGameOver) return;
+    
+    isPaused = !isPaused;
+    if (isPaused) {
+        showScreen(pauseScreen);
+    } else {
+        showScreen(gameScreen);
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (gameScreen.classList.contains('active') && !isPaused && !isGameOver) {
+        if (e.key === 'ArrowUp' && velocityY !== 1) {
+            velocityX = 0;
+            velocityY = -1;
+            e.preventDefault();
+        } else if (e.key === 'ArrowDown' && velocityY !== -1) {
+            velocityX = 0;
+            velocityY = 1;
+            e.preventDefault();
+        } else if (e.key === 'ArrowLeft' && velocityX !== 1) {
+            velocityX = -1;
+            velocityY = 0;
+            e.preventDefault();
+        } else if (e.key === 'ArrowRight' && velocityX !== -1) {
+            velocityX = 1;
+            velocityY = 0;
+            e.preventDefault();
+        }
+    }
+    
+    if (e.key === ' ' && gameScreen.classList.contains('active')) {
+        togglePause();
+        e.preventDefault();
+    }
+    
+    if (e.key === 'Escape' && gameScreen.classList.contains('active') && !isPaused) {
+        togglePause();
+        e.preventDefault();
+    }
+});
+
+playBtn.addEventListener('click', () => {
+    initGame();
+});
+
+leaderboardBtn.addEventListener('click', () => {
+    showLeaderboard();
+    showScreen(leaderboardScreen);
+});
+
+instructionsBtn.addEventListener('click', () => {
+    showScreen(instructionsScreen);
+});
+
+resumeBtn.addEventListener('click', () => {
+    togglePause();
+});
+
+restartBtn.addEventListener('click', () => {
+    clearInterval(gameLoop);
+    initGame();
+});
+
+mainMenuBtn.addEventListener('click', () => {
+    clearInterval(gameLoop);
+    showScreen(menuScreen);
+});
+
+playAgainBtn.addEventListener('click', () => {
+    initGame();
+});
+
+backToMenuBtn.addEventListener('click', () => {
+    showScreen(menuScreen);
+});
+
+closeLeaderboardBtn.addEventListener('click', () => {
+    showScreen(menuScreen);
+});
+
+closeInstructionsBtn.addEventListener('click', () => {
+    showScreen(menuScreen);
+});
+
+loadHighScore();
+    </script>
+</body>
+</html>
